@@ -1,0 +1,43 @@
+#usda 1.0
+(
+    defaultPrim = "Pipe"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Pipe" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+)
+{
+    float physics:mass = 4
+
+    def "materials"
+    {
+        def Material "pipe_surface" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0
+            float physics:staticFriction = 0.6
+        }
+    }
+
+    def Cylinder "tube" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "X"
+        float3[] extent = [(-0.6, -0.016, -0.016), (0.6, 0.016, 0.016)]
+        double height = 1.2
+        rel material:binding:physics = </Pipe/materials/pipe_surface> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.75, 0.75, 0.78)]
+        double radius = 0.016
+        double3 xformOp:translate = (0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}
+

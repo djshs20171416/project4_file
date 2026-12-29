@@ -1,0 +1,108 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, 0, -1)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    def "materials"
+    {
+        def Material "floor" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.7
+            float physics:restitution = 0
+            float physics:staticFriction = 0.8
+        }
+    }
+
+    def Cube "Ground" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+        rel material:binding:physics = </World/materials/floor> (
+            bindMaterialAs = "weakerThanDescendants"
+        )
+        color3f[] primvars:displayColor = [(0.35, 0.35, 0.35)]
+        double size = 1
+        float3 xformOp:scale = (6, 6, 0.02)
+        double3 xformOp:translate = (0, 0, -0.01)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Xform "Front" (
+        prepend references = @./turntable_front.usda@
+    )
+    {
+        double3 xformOp:translate = (0.4, 0, 0.351)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def PhysicsFixedJoint "Front_mount_fixed_joint"
+    {
+        rel physics:body1 = </World/Front/adapter_plate>
+        point3f physics:localPos0 = (0.4, 0, 0.351)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+    }
+
+    def Cylinder "Front_robot_placeholder"
+    {
+        uniform token axis = "Z"
+        float3[] extent = [(-0.17, -0.17, -0.1745), (0.17, 0.17, 0.1745)]
+        double height = 0.349
+        color3f[] primvars:displayColor = [(0.25, 0.25, 0.28)]
+        double radius = 0.17
+        double3 xformOp:translate = (0.4, 0, 0.1745)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Xform "Rear" (
+        prepend references = @./turntable_rear.usda@
+    )
+    {
+        double3 xformOp:translate = (-0.4, 0, 0.351)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def PhysicsFixedJoint "Rear_mount_fixed_joint"
+    {
+        rel physics:body1 = </World/Rear/adapter_plate>
+        point3f physics:localPos0 = (-0.4, 0, 0.351)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+    }
+
+    def Cylinder "Rear_robot_placeholder"
+    {
+        uniform token axis = "Z"
+        float3[] extent = [(-0.17, -0.17, -0.1745), (0.17, 0.17, 0.1745)]
+        double height = 0.349
+        color3f[] primvars:displayColor = [(0.25, 0.25, 0.28)]
+        double radius = 0.17
+        double3 xformOp:translate = (-0.4, 0, 0.1745)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Xform "Pipe" (
+        prepend references = @./pipe.usda@
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0.4321274169979695)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}
+

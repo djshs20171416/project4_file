@@ -1,0 +1,266 @@
+#usda 1.0
+(
+    defaultPrim = "TurntableRear"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "TurntableRear"
+{
+    def "materials"
+    {
+        def Material "rubber" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.5
+            float physics:restitution = 0
+            float physics:staticFriction = 0.6
+        }
+
+        def Material "pla" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 0.25
+            float physics:restitution = 0
+            float physics:staticFriction = 0.3
+        }
+    }
+
+    def Xform "adapter_plate" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 0.17
+
+        def Cube "plate" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </TurntableRear/materials/pla> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.45, 0.1)]
+            double size = 1
+            float3 xformOp:scale = (0.131, 0.246, 0.005)
+            double3 xformOp:translate = (-0.0227, 0, 0.0025)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cylinder "hub" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.065, -0.065, -0.003), (0.065, 0.065, 0.003)]
+            double height = 0.006
+            rel material:binding:physics = </TurntableRear/materials/pla> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.45, 0.1)]
+            double radius = 0.065
+            double3 xformOp:translate = (0, 0, 0.008)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cylinder "bearing"
+        {
+            uniform token axis = "Z"
+            float3[] extent = [(-0.06, -0.06, -0.00425), (0.06, 0.06, 0.00425)]
+            double height = 0.0085
+            color3f[] primvars:displayColor = [(0.6, 0.62, 0.65)]
+            double radius = 0.06
+            double3 xformOp:translate = (0, 0, 0.01525)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    def Xform "turntable" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 0.21
+
+        def Cube "slide_base" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </TurntableRear/materials/pla> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.45, 0.1)]
+            double size = 1
+            float3 xformOp:scale = (0.17, 0.07, 0.008)
+            double3 xformOp:translate = (0, 0, 0.0235)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "rail"
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            color3f[] primvars:displayColor = [(0.6, 0.62, 0.65)]
+            double size = 1
+            float3 xformOp:scale = (0.15, 0.012, 0.008)
+            double3 xformOp:translate = (0, 0, 0.0315)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+
+    def PhysicsRevoluteJoint "turntable_joint" (
+        prepend apiSchemas = ["PhysicsDriveAPI:angular"]
+    )
+    {
+        float drive:angular:physics:damping = 0.00017453292
+        float drive:angular:physics:stiffness = 0
+        float drive:angular:physics:targetVelocity = 0
+        uniform token drive:angular:physics:type = "force"
+        uniform token physics:axis = "Z"
+        rel physics:body0 = </TurntableRear/adapter_plate>
+        rel physics:body1 = </TurntableRear/turntable>
+        point3f physics:localPos0 = (0, 0, 0.01525)
+        point3f physics:localPos1 = (0, 0, 0.01525)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+        float physics:lowerLimit = -180
+        float physics:upperLimit = 180
+    }
+
+    def Xform "carriage" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 0.18
+
+        def Cube "rail_block"
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            color3f[] primvars:displayColor = [(0.6, 0.62, 0.65)]
+            double size = 1
+            float3 xformOp:scale = (0.0454, 0.027, 0.01)
+            double3 xformOp:translate = (0, 0, 0.035500000000000004)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "carriage_plate" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </TurntableRear/materials/pla> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.45, 0.1)]
+            double size = 1
+            float3 xformOp:scale = (0.09, 0.08, 0.008)
+            double3 xformOp:translate = (0, 0, 0.0445)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "cradle_floor" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            rel material:binding:physics = </TurntableRear/materials/pla> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            color3f[] primvars:displayColor = [(0.85, 0.45, 0.1)]
+            double size = 1
+            float3 xformOp:scale = (0.08, 0.096, 0.01)
+            double3 xformOp:translate = (0, 0, 0.0535)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Mesh "cradle_v_front_left" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(0.013, 0.002, 0.0585), (0.04, 0.048, 0.0985)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 2, 3, 7, 6, 5, 4, 0, 4, 5, 1, 1, 5, 6, 2, 2, 6, 7, 3, 3, 7, 4, 0]
+            rel material:binding:physics = </TurntableRear/materials/rubber> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            uniform token physics:approximation = "convexHull"
+            point3f[] points = [(0.013, 0.002, 0.0585), (0.013, 0.048, 0.0585), (0.013, 0.048, 0.0985), (0.013, 0.042, 0.0985), (0.04, 0.002, 0.0585), (0.04, 0.048, 0.0585), (0.04, 0.048, 0.0985), (0.04, 0.042, 0.0985)]
+            color3f[] primvars:displayColor = [(0.1, 0.1, 0.1)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "cradle_v_front_right" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(0.013, -0.048, 0.0585), (0.04, -0.002, 0.0985)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 2, 3, 7, 6, 5, 4, 0, 4, 5, 1, 1, 5, 6, 2, 2, 6, 7, 3, 3, 7, 4, 0]
+            rel material:binding:physics = </TurntableRear/materials/rubber> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            uniform token physics:approximation = "convexHull"
+            point3f[] points = [(0.013, -0.002, 0.0585), (0.013, -0.048, 0.0585), (0.013, -0.048, 0.0985), (0.013, -0.042, 0.0985), (0.04, -0.002, 0.0585), (0.04, -0.048, 0.0585), (0.04, -0.048, 0.0985), (0.04, -0.042, 0.0985)]
+            color3f[] primvars:displayColor = [(0.1, 0.1, 0.1)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "cradle_v_back_left" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.04, 0.002, 0.0585), (-0.013, 0.048, 0.0985)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 2, 3, 7, 6, 5, 4, 0, 4, 5, 1, 1, 5, 6, 2, 2, 6, 7, 3, 3, 7, 4, 0]
+            rel material:binding:physics = </TurntableRear/materials/rubber> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            uniform token physics:approximation = "convexHull"
+            point3f[] points = [(-0.04, 0.002, 0.0585), (-0.04, 0.048, 0.0585), (-0.04, 0.048, 0.0985), (-0.04, 0.042, 0.0985), (-0.013, 0.002, 0.0585), (-0.013, 0.048, 0.0585), (-0.013, 0.048, 0.0985), (-0.013, 0.042, 0.0985)]
+            color3f[] primvars:displayColor = [(0.1, 0.1, 0.1)]
+            uniform token subdivisionScheme = "none"
+        }
+
+        def Mesh "cradle_v_back_right" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform bool doubleSided = 1
+            float3[] extent = [(-0.04, -0.048, 0.0585), (-0.013, -0.002, 0.0985)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 2, 3, 7, 6, 5, 4, 0, 4, 5, 1, 1, 5, 6, 2, 2, 6, 7, 3, 3, 7, 4, 0]
+            rel material:binding:physics = </TurntableRear/materials/rubber> (
+                bindMaterialAs = "weakerThanDescendants"
+            )
+            uniform token physics:approximation = "convexHull"
+            point3f[] points = [(-0.04, -0.002, 0.0585), (-0.04, -0.048, 0.0585), (-0.04, -0.048, 0.0985), (-0.04, -0.042, 0.0985), (-0.013, -0.002, 0.0585), (-0.013, -0.048, 0.0585), (-0.013, -0.048, 0.0985), (-0.013, -0.042, 0.0985)]
+            color3f[] primvars:displayColor = [(0.1, 0.1, 0.1)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def PhysicsPrismaticJoint "slide_joint" (
+        prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+    )
+    {
+        float drive:linear:physics:damping = 2
+        float drive:linear:physics:stiffness = 100
+        float drive:linear:physics:targetPosition = 0
+        uniform token drive:linear:physics:type = "force"
+        uniform token physics:axis = "X"
+        rel physics:body0 = </TurntableRear/turntable>
+        rel physics:body1 = </TurntableRear/carriage>
+        point3f physics:localPos0 = (0, 0, 0.034)
+        point3f physics:localPos1 = (0, 0, 0.034)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+        float physics:lowerLimit = -0.05
+        float physics:upperLimit = 0.05
+    }
+}
+
